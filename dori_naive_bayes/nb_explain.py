@@ -8,9 +8,11 @@ Original repo: https://github.com/ThingzDefense/Malicious-Traffic-Detection-in-I
 Author: Dori Almanza (CS 4371, Fall 2026)
 Written with help from Claude (Opus 5.5); verification is logged in AI_AUDIT.
 
-This script rebuilds the dataset and 70/30 split from the authors' notebook
-(FeaturesSelection & Classification.ipynb) to match their Table 3 Naive Bayes results,
-then calculates exact SHAP values for the test set.
+The data and 70/30 split come from the team's shared loader
+(shap_analysis/data.py), which rebuilds the split from the authors' notebook
+(FeaturesSelection & Classification.ipynb), so every teammate explains models
+trained on the same data. This file trains Naive Bayes on that split, checks it
+against the paper's Table 3, then calculates exact SHAP values for the test set.
 
 Because Gaussian Naive Bayes assumes feature independence given the class, the
 log-odds for an attack is just a sum of individual feature terms:
@@ -32,168 +34,28 @@ shap.KernelExplainer on a subset to double-check the math).
 
 from __future__ import annotations
 
-import os
-import urllib.request
-import zipfile
-
 import numpy as np
 import pandas as pd
 from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
                              precision_score, recall_score)
-from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import GaussianNB
-from sklearn.preprocessing import LabelEncoder
+
+# The team's shared data loader (repo root must be on sys.path; the notebook's
+# first cell does this). It reads ICUDatasetProcessed/ from the repo.
+from shap_analysis.data import FEATURES, LABEL, load_split  # noqa: F401
 
 # --------------------------------------------------------------------------
-# Constants copied from the authors' notebook / paper
-# --------------------------------------------------------------------------
-
-# The 10 features the authors selected with L1 Logistic Regression (paper 3.5.2)
-FEATURES = [
-    "frame.time_delta", "tcp.time_delta", "tcp.flags.ack", "tcp.flags.push",
-    "tcp.flags.reset", "mqtt.hdrflags", "mqtt.msgtype", "mqtt.qos",
-    "mqtt.retain", "mqtt.ver",
-]
-LABEL = "label"  # 0 = normal, 1 = attack
-
-# The three processed CSVs inside ICUDatasetProcessed.zip
-CSV_FILES = ["Attack.csv", "environmentMonitoring.csv", "patientMonitoring.csv"]
-
 # Numbers printed in the authors' notebook; used to prove we reproduced them
+# --------------------------------------------------------------------------
+
 EXPECTED_ROWS = 188_694
 EXPECTED_LABEL_COUNTS = {0: 108_568, 1: 80_126}
 PAPER_NB_CONFUSION = np.array([[32_583, 37],
                                [11_471, 12_518]])
 
-SPLIT_TEST_SIZE = 0.3
-SPLIT_RANDOM_STATE = 100
-
-# Where to download the data if it is not already in the repository
-AUTHORS_REPO = ("https://github.com/ThingzDefense/"
-                "Malicious-Traffic-Detection-in-IoT-Healthcare-Environment")
-ZIP_URLS = [f"{AUTHORS_REPO}/raw/{branch}/ICUDatasetProcessed.zip"
-            for branch in ("main", "master")]
-
 
 # --------------------------------------------------------------------------
-# 1. Getting the data
-# --------------------------------------------------------------------------
-
-def _has_csvs(folder: str) -> bool:
-    """True if `folder` directly contains all three dataset CSVs."""
-    return all(os.path.isfile(os.path.join(folder, f)) for f in CSV_FILES)
-
-
-def _folder_with_csvs(root: str) -> str | None:
-    """Look in `root` and its immediate subfolders (one level only).
-
-    The search is deliberately shallow: an earlier recursive version scanned
-    the whole disk in Colab (where '..' is the system root) and hung.
-    """
-    if not os.path.isdir(root):
-        return None
-    if _has_csvs(root):
-        return root
-    for name in sorted(os.listdir(root)):
-        sub = os.path.join(root, name)
-        if os.path.isdir(sub) and _has_csvs(sub):
-            return sub
-    return None
-
-
-def find_data(search_roots=(".", "data", "..", os.path.join("..", "data")),
-              extract_to="data",
-              allow_download=True) -> str:
-    """Locate the ICU dataset CSVs, unzipping or downloading them if needed.
-
-    Search order:
-      1. $ICU_DATA_DIR, if set
-      2. already-extracted CSVs in any of `search_roots` (one level deep)
-      3. ICUDatasetProcessed.zip in any of `search_roots` (gets unzipped)
-      4. download the zip from the authors' GitHub repository
-    Returns the folder that contains the three CSV files.
-    """
-    env_dir = os.environ.get("ICU_DATA_DIR")
-    if env_dir and (found := _folder_with_csvs(env_dir)):
-        return found
-
-    for root in search_roots:
-        if found := _folder_with_csvs(root):
-            return found
-
-    os.makedirs(extract_to, exist_ok=True)
-    for root in search_roots:
-        zip_path = os.path.join(root, "ICUDatasetProcessed.zip")
-        if os.path.isfile(zip_path):
-            with zipfile.ZipFile(zip_path) as zf:
-                zf.extractall(extract_to)
-            return _folder_with_csvs(extract_to)
-
-    if not allow_download:
-        raise FileNotFoundError("ICUDatasetProcessed.zip not found.")
-
-    zip_path = os.path.join(extract_to, "ICUDatasetProcessed.zip")
-    for url in ZIP_URLS:
-        try:
-            print(f"Downloading dataset from {url} ...")
-            urllib.request.urlretrieve(url, zip_path)
-            with zipfile.ZipFile(zip_path) as zf:
-                zf.extractall(extract_to)
-            return _folder_with_csvs(extract_to)
-        except Exception as err:  # try the next branch name
-            print(f"  failed: {err}")
-    raise FileNotFoundError(
-        "Could not find or download ICUDatasetProcessed.zip. Download it "
-        f"manually from {AUTHORS_REPO} and put it next to this notebook.")
-
-
-# --------------------------------------------------------------------------
-# 2. Rebuilding the authors' dataset and split
-# --------------------------------------------------------------------------
-
-def load_dataset(folder: str) -> pd.DataFrame:
-    """Load and merge the three CSVs the same way the authors' notebook did.
-
-    Changes from the original code (behaviour is the same):
-      * `DataFrame.append` was removed in pandas 2.0 -> we use `pd.concat`.
-      * Files are read in a fixed order (the authors relied on os.listdir,
-        which printed Attack, environmentMonitoring, patientMonitoring).
-      * Text columns are cast to `object` before fillna(0) so this also works
-        with pandas 3's strict string dtype.
-    """
-    frames = []
-    for name in CSV_FILES:  # same order as in the authors' notebook output
-        df = pd.read_csv(os.path.join(folder, name), low_memory=False)
-        text_cols = df.select_dtypes(exclude="number").columns
-        df[text_cols] = df[text_cols].astype(object)
-        df = df.fillna(0)  # authors replaced missing values with 0
-        frames.append(df)
-    return pd.concat(frames, ignore_index=True)
-
-
-def encode_hdrflags(df: pd.DataFrame) -> pd.DataFrame:
-    """Label-encode mqtt.hdrflags (hex text such as '0x30') like the authors."""
-    df = df.copy()
-    encoder = LabelEncoder()
-    try:
-        df["mqtt.hdrflags"] = encoder.fit_transform(df["mqtt.hdrflags"])
-    except TypeError:
-        # Column mixes numbers (the filled-in 0s) and text; compare as text.
-        df["mqtt.hdrflags"] = encoder.fit_transform(df["mqtt.hdrflags"].astype(str))
-    return df
-
-
-def prepare_split(df: pd.DataFrame):
-    """Keep the 10 selected features and make the authors' 70/30 split."""
-    data = encode_hdrflags(df[FEATURES + [LABEL]])
-    X = data[FEATURES].astype(float)
-    y = data[LABEL].astype(int)
-    return train_test_split(X, y, test_size=SPLIT_TEST_SIZE,
-                            random_state=SPLIT_RANDOM_STATE)
-
-
-# --------------------------------------------------------------------------
-# 3. Model and metrics
+# 1. Model and metrics
 # --------------------------------------------------------------------------
 
 def train_naive_bayes(X_train, y_train) -> GaussianNB:
@@ -231,7 +93,7 @@ def metrics_sklearn(y_true, y_pred) -> dict:
 
 
 # --------------------------------------------------------------------------
-# 4. Exact explanations for Gaussian Naive Bayes
+# 2. Exact explanations for Gaussian Naive Bayes
 # --------------------------------------------------------------------------
 
 def _class_variances(model: GaussianNB) -> np.ndarray:
@@ -295,7 +157,7 @@ def check_additivity(model, X, phi, base_value, tol=1e-6) -> float:
 
 
 # --------------------------------------------------------------------------
-# 5. Demo helper: explain one packet
+# 3. Demo helper: explain one packet
 # --------------------------------------------------------------------------
 
 def explain_packet(model, x_row: pd.Series, background, true_label=None,
