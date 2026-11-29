@@ -1,7 +1,7 @@
 
-# AI_AUDIT — Team AI Verification Log
+# AI AUDIT — Team AI Verification Log
 
-* **Course:** CS 4379H Cryptography, Fall 2026
+* **Course:** CS 4371.003 Computer Security, Fall 2026
 * **Team Name / Number:** Group 12
 * **Paper:** *A Framework for Malicious Traffic Detection in IoT Healthcare Environment* (Hussain et al., *Sensors*, April 25, 2021)
 * **AI Assistant(s) Used:** ChatGPT (free version), Gemini

@@ -16,7 +16,7 @@ This repository reproduces the baseline machine learning intrusion detection fra
 
 ### What Currently Works
 
-* **Baseline Reproduction (`Code/FeaturesSelection & Classification.ipynb`):** Full preprocessing, feature selection, and evaluation across all 6 baseline classifiers (Naive Bayes, K-Nearest Neighbors, Random Forest, AdaBoost, Logistic Regression, and Decision Tree). Logistic Regression (`[[30071, 2549], [119, 23870]]`), Random Forest, Decision Tree, and Naive Bayes match the published confusion matrices down to the exact packet count.
+* **Baseline Reproduction (`Code/FeaturesSelection & Classification.ipynb`):** Full preprocessing, feature selection, and evaluation across all 6 baseline classifiers (Naive Bayes, K-Nearest Neighbors, Random Forest, AdaBoost, Logistic Regression, and Decision Tree). Logistic Regression, Random Forest, Decision Tree, and Naive Bayes match the published confusion matrices down to the exact packet count.
 * **Logistic Regression (`LogR`) SHAP Explainability:**
   * Global feature importance via `shap.LinearExplainer` (beeswarm summary plot and mean `|SHAP|` bar chart).
   * Local error diagnostics via SHAP waterfall plots for False Positive (`FP = 2,549`) and False Negative (`FN = 119`) packets.
@@ -64,19 +64,19 @@ The repository already includes the unzipped CSV datasets inside `ICUDatasetProc
 
 ---
 
+
+
 ## Academic Lineage & Scholarly References
 
-### 1. Foundational Prior Research 
+### 1. Foundational Prior Research
 
-* **Citation:** Hussain, F., Abbas, S. G., Husnain, M., Fayyaz, U. U., Shahzad, F., & Shah, G. A. (2020). *IoT-Flock: An Open-source Framework for IoT Traffic Generation*. In **2020 IEEE 23rd International Multitopic Conference (INMIC)** (pp. 1–6). IEEE. https://doi.org/10.1109/INMIC50486.2020.9318116
-* **Lineage Connection:** This paper introduced **IoT-Flock**, the open-source traffic generator and architectural blueprint used by Hussain et al. (2021) to simulate the ICU healthcare testbed (patient monitoring devices, environment sensors, and MQTT/CoAP cyberattacks) and generate the exact dataset evaluated in this repository.
+- **Citation:** Hussain, F., Abbas, S. G., Husnain, M., Fayyaz, U. U., Shahzad, F., & Shah, G. A. (2020). *IoT-Flock: An Open-source Framework for IoT Traffic Generation*. In **2020 International Conference on Emerging Trends in Smart Technologies (ICETST)** (pp. 1–6). IEEE. https://doi.org/10.1109/ICETST49965.2020.9080732
+- **Lineage Connection:** This paper introduced **IoT-Flock**, the open-source traffic generator and architectural blueprint used by Hussain et al. (2021) to simulate the ICU healthcare testbed (patient monitoring devices, environment sensors, and MQTT/CoAP cyberattacks) and generate the exact dataset evaluated in this repository.
 
-### 2. Contemporary Follow-Up Research 
+### 2. Contemporary Follow-Up Research
 
-* **Citation:** Hernandez-Jaimes, M. L., Martinez-Cruz, A., Ramírez-Gutiérrez, K. A., & Feregrino-Uribe, C. (2023). *Artificial intelligence for IoMT security: A review of intrusion detection systems, attacks, datasets and Cloud-Fog-Edge architectures*. **Internet of Things** (Elsevier), Vol. 23, Article 100887. https://doi.org/10.1016/j.iot.2023.100887
-* **Lineage Connection:** This study cites Hussain et al. (2021) and incorporates their IoT healthcare traffic framework and dataset into a broader taxonomy of Internet of Medical Things (IoMT) intrusion detection systems. It builds on the baseline ML findings by comparing detection performance across Cloud-Fog-Edge architectures and analyzing dataset characteristics and evaluation gaps for modern IoMT security.
-
----
+- **Citation:** Hernandez-Jaimes, M. L., Martinez-Cruz, A., Ramírez-Gutiérrez, K. A., & Feregrino-Uribe, C. (2023). *Artificial intelligence for IoMT security: A review of intrusion detection systems, attacks, datasets and Cloud-Fog-Edge architectures*. **Internet of Things** (Elsevier), Vol. 23, Article 100887. https://doi.org/10.1016/j.iot.2023.100887
+- **Lineage Connection:** This study cites Hussain et al. (2021) and incorporates their IoT healthcare traffic framework and dataset into a broader taxonomy of Internet of Medical Things (IoMT) intrusion detection systems. It builds on the baseline ML findings by comparing detection performance across Cloud-Fog-Edge architectures and analyzing dataset characteristics and evaluation gaps for modern IoMT security.
 
 ## Original Repository BibTeX
 
