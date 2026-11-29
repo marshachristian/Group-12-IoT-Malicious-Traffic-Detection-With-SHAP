@@ -40,7 +40,7 @@ cd Group-12-IoT-Malicious-Traffic-Detection-With-SHAP
 
 ### 2. Install Dependencies
 
-Ensure Python 3.9+ is installed, then install the required packages:
+Use Python 3.10 to 3.13 (the pinned numpy/scikit-learn need 3.10+, and numpy 2.2 has no Python 3.14 build yet). Then install the required packages:
 
 ```bash
 pip install jupyter ipykernel numpy pandas scikit-learn shap matplotlib
