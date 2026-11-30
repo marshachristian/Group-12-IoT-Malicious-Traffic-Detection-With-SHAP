@@ -22,6 +22,11 @@ This repository reproduces the baseline machine learning intrusion detection fra
   * Local error diagnostics via SHAP waterfall plots for False Positive (`FP = 2,549`) and False Negative (`FN = 119`) packets.
   * Packet-level explanation utility (`explain_packet(idx)`) outputting predicted class, probability confidence score, and top contributing network features.
 * **Pre-extracted Test/Demo Data:** All three processed dataset CSVs (`Attack.csv`, `environmentMonitoring.csv`, `patientMonitoring.csv`) are included directly in `ICUDatasetProcessed/` for immediate execution.
+* **K-Nearest Neighbor (`KNN`) SHAP Explainability:**
+  * Showcasing which features have the most-least influence when deciding via `shap.KernelExplainer`.
+  * Sample batch test used as input for the SHAP explainer. Small scale test currently hard-coded is 10 entries from the training set, and 5 are taken from the small scale sample to provide explanation. Increasing the sample size and number used to explain can be increased.
+  * Waterfall plots and table showcasing the decisions made that pushed False Positive (total `FP = 69`) and False Negative (total `FN = 122`) packets.
+  * Includes one example of a false positive and false negative from the initial training dataset for KNN. Waterfall plot and table correspond to the 1 random examples. 
 
 ### What Is Pending / In Progress
 
