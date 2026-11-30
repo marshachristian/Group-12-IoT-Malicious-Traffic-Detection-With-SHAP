@@ -16,18 +16,20 @@ This repository reproduces the baseline machine learning intrusion detection fra
 
 ### What Currently Works
 
-* **Baseline Reproduction (`Code/FeaturesSelection & Classification.ipynb`):** Full preprocessing, feature selection, and evaluation across all 6 baseline classifiers (Naive Bayes, K-Nearest Neighbors, Random Forest, AdaBoost, Logistic Regression, and Decision Tree). Logistic Regression, Random Forest, Decision Tree, and Naive Bayes match the published confusion matrices down to the exact packet count.
-* **Logistic Regression (`LogR`) SHAP Explainability:**
-  * Global feature importance via `shap.LinearExplainer` (beeswarm summary plot and mean `|SHAP|` bar chart).
-  * Local error diagnostics via SHAP waterfall plots for False Positive (`FP = 2,549`) and False Negative (`FN = 119`) packets.
-  * Packet-level explanation utility (`explain_packet(idx)`) outputting predicted class, probability confidence score, and top contributing network features.
-* **Pre-extracted Test/Demo Data:** All three processed dataset CSVs (`Attack.csv`, `environmentMonitoring.csv`, `patientMonitoring.csv`) are included directly in `ICUDatasetProcessed/` for immediate execution.
+- **Baseline Reproduction (`Code/FeaturesSelection & Classification.ipynb`):** Full preprocessing, feature selection, and evaluation across all 6 baseline classifiers (Naive Bayes, K-Nearest Neighbors, Random Forest, AdaBoost, Logistic Regression, and Decision Tree). Logistic Regression, Random Forest, Decision Tree, and Naive Bayes match the published confusion matrices down to the exact packet count.
+- **Logistic Regression (`LogR`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb`):**
+
+  - Global feature importance via `shap.LinearExplainer` (beeswarm summary plot and mean `|SHAP|` bar chart).
+  - Local error diagnostics via SHAP waterfall plots for False Positive (`FP = 2,549`) and False Negative (`FN = 119`) packets.
+  - Packet-level explanation utility (`explain_packet(idx)`) outputting predicted class, probability confidence score, and top contributing network features.
+- **Naive Bayes (`NB`) SHAP Explainability (`dori_naive_bayes/`):** Standalone SHAP explanation script (`nb_explain.py`) and notebook (`nb_shap.ipynb`) analyzing Naive Bayes predictions on the ICU dataset.
+- **Decision Tree (`DT`) SHAP Explainability (`notebooks/DT_SHAP_demo.ipynb` & `outputs/dt/`):** Dedicated Decision Tree SHAP notebook with exported beeswarm, mean `|SHAP|`, SHAP vs. Gini comparison, and TP/TN/FP/FN waterfall plots.
+- **K-Nearest Neighbors (`KNN`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb`):** Appended directly below the Logistic Regression SHAP cells using `shap.KernelExplainer` (evaluated on a sampled subset of `X_train` and `X_test` for computational efficiency) to generate global summary/bar plots, FP/FN waterfall plots, and individual packet feature attributions (`explain_knn_packet(idx)`).
+- **Pre-extracted Test/Demo Data:** All three processed dataset CSVs (`Attack.csv`, `environmentMonitoring.csv`, `patientMonitoring.csv`) are included directly in `ICUDatasetProcessed/` for immediate execution.
 
 ### What Is Pending / In Progress
 
-* **Additional Classifier SHAP Modules:** SHAP explainability extensions for the remaining four classifiers selected by group members (Decision Tree, Random Forest, Naive Bayes, and AdaBoost (filler for Andrea)) are currently being integrated from teammate branches into the main notebook.
-
----
+- **Random Forest (`RF`) SHAP Module:** SHAP explainability for the Random Forest classifier is currently in progress and has not yet been completed/merged into the final version.
 
 ## How to Clone, Setup, and Reproduce Results
 
@@ -63,8 +65,6 @@ The repository already includes the unzipped CSV datasets inside `ICUDatasetProc
 3. Click **Run All** to execute preprocessing, reproduce the 6 baseline classifier metrics/confusion matrices, and generate the Logistic Regression SHAP visualizations and packet-level explanations at the bottom of the notebook.
 
 ---
-
-
 
 ## Academic Lineage & Scholarly References
 
