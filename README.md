@@ -25,11 +25,8 @@ This repository reproduces the baseline machine learning intrusion detection fra
 - **Naive Bayes (`NB`) SHAP Explainability (`dori_naive_bayes/`):** Standalone SHAP explanation script (`nb_explain.py`) and notebook (`nb_shap.ipynb`) analyzing Naive Bayes predictions on the ICU dataset.
 - **Decision Tree (`DT`) SHAP Explainability (`notebooks/DT_SHAP_demo.ipynb` & `outputs/dt/`):** Dedicated Decision Tree SHAP notebook with exported beeswarm, mean `|SHAP|`, SHAP vs. Gini comparison, and TP/TN/FP/FN waterfall plots.
 - **K-Nearest Neighbors (`KNN`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb`):** Appended directly below the Logistic Regression SHAP cells using `shap.KernelExplainer` (evaluated on a sampled subset of `X_train` and `X_test` for computational efficiency) to generate global summary/bar plots, FP/FN waterfall plots, and individual packet feature attributions (`explain_knn_packet(idx)`).
+- **Random Forest (`RF`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb`):** Appended at the bottom of the main classification notebook to provide SHAP feature importance and prediction explanations for the Random Forest classifier.
 - **Pre-extracted Test/Demo Data:** All three processed dataset CSVs (`Attack.csv`, `environmentMonitoring.csv`, `patientMonitoring.csv`) are included directly in `ICUDatasetProcessed/` for immediate execution.
-
-### What Is Pending / In Progress
-
-- **Random Forest (`RF`) SHAP Module:** SHAP explainability for the Random Forest classifier is currently in progress and has not yet been completed/merged into the final version.
 
 ---
 
