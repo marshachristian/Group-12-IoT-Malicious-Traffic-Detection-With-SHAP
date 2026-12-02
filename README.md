@@ -12,7 +12,7 @@
 
 ## Project Overview & Functionality Status
 
-This repository reproduces the baseline machine learning intrusion detection framework from Hussain et al. (2021) on the IoT-Flock healthcare dataset and extends it with **SHAP (SHapley Additive exPlanations)** to interpret model decisions at both global and packet levels.
+This repository reproduces the baseline machine learning intrusion detection framework from Hussain et al. (2021) on the IoT-Flock healthcare dataset and extends it with SHAP (SHapley Additive exPlanations) to interpret model decisions at both global and packet levels. The project also explores SHAP-based feature selection and model retraining to investigate whether reduced feature sets can maintain effective malicious traffic detection while improving computational efficiency.
 
 ### What Currently Works
 
@@ -26,6 +26,18 @@ This repository reproduces the baseline machine learning intrusion detection fra
 - **Decision Tree (`DT`) SHAP Explainability (`notebooks/DT_SHAP_demo.ipynb` & `outputs/dt/`):** Dedicated Decision Tree SHAP notebook with exported beeswarm, mean `|SHAP|`, SHAP vs. Gini comparison, and TP/TN/FP/FN waterfall plots.
 - **K-Nearest Neighbors (`KNN`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb`):** Appended directly below the Logistic Regression SHAP cells using `shap.KernelExplainer` (evaluated on a sampled subset of `X_train` and `X_test` for computational efficiency) to generate global summary/bar plots, FP/FN waterfall plots, and individual packet feature attributions (`explain_knn_packet(idx)`).
 - **Random Forest (`RF`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb`):** Appended at the bottom of the main classification notebook to provide SHAP feature importance and prediction explanations for the Random Forest classifier.
+  - Model Retraining: Retrains the Random Forest using only the three selected features while preserving the original hyperparameters and training/testing split, achieving a 70% reduction in input features.
+  - Comparative Performance Analysis: Compares classification metrics, confusion matrices, error rates, and computational efficiency. The reduced model maintains comparable     performance, achieving 99.7085% accuracy compared to the baseline's 99.7068%, while reducing false negatives from 117 to 113. 
+
+    | Metric | Baseline RF | Reduced RF |
+    |---|---:|---:|
+    | Number of Features | 10 | 3 |
+    | Accuracy | 99.7068% | 99.7085% |
+    | Precision | 99.7952% | 99.7827% |
+    | Recall | 99.5123% | 99.5290% |
+    | F1-Score | 99.6535% | 99.6557% |
+    | False Negatives | 117 | 113 |
+
 - **Pre-extracted Test/Demo Data:** All three processed dataset CSVs (`Attack.csv`, `environmentMonitoring.csv`, `patientMonitoring.csv`) are included directly in `ICUDatasetProcessed/` for immediate execution.
 
 ---
