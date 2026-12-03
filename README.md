@@ -22,7 +22,22 @@ This repository reproduces the baseline machine learning intrusion detection fra
   - Global feature importance via `shap.LinearExplainer` (beeswarm summary plot and mean `|SHAP|` bar chart).
   - Local error diagnostics via SHAP waterfall plots for False Positive (`FP = 2,549`) and False Negative (`FN = 119`) packets.
   - Packet-level explanation utility (`explain_packet(idx)`) outputting predicted class, probability confidence score, and top contributing network features.
-- **Naive Bayes (`NB`) SHAP Explainability (`dori_naive_bayes/`):** Standalone SHAP explanation script (`nb_explain.py`) and notebook (`nb_shap.ipynb`) analyzing Naive Bayes predictions on the ICU dataset.
+- **Naive Bayes (`NB`) SHAP Explainability (`dori_naive_bayes/`, `Dori-NB-SHAP` branch):** Notebook `nb_shap_retrain.ipynb` with helper script `nb_explain.py`. Uses the shared data loader (`shap_analysis/data.py`) and reproduces the paper's Naive Bayes confusion matrix exactly (`[[32583, 37], [11471, 12518]]`).
+  - Exact SHAP values for all 56,609 test packets (Naive Bayes is additive per feature), verified by an additivity check and cross-checked against `shap.KernelExplainer`.
+  - Global importance (bar chart, beeswarm), caught-vs-missed attack comparison, waterfall plots, and a packet-level demo (`explain_packet()`).
+  - Main finding: `tcp.flags.push` is always 1 in normal traffic, so Naive Bayes treats "push = 1" as proof of normal traffic; all 11,471 missed attacks have push = 1. Four flags never change in normal traffic (`ack`, `push`, `reset`, `retain`), so removing push alone drops recall to 6.72%.
+  - Model Retraining: Retrains Naive Bayes using only its top 3 SHAP features (`tcp.flags.push`, `tcp.flags.ack`, `tcp.flags.reset`), keeping the same model settings and train/test split (70% fewer input features). Unlike Random Forest, whose top features are timing-based, Naive Bayes's top features are on/off TCP flags.
+  - Comparative Performance Analysis: The reduced model performs almost the same as the baseline (78.71% vs 79.67% accuracy), which shows the baseline was relying almost entirely on those three flags. False positives drop to 0, but missed attacks rise from 11,471 to 12,051.
+
+    | Metric | Baseline NB | Reduced NB |
+    |---|---:|---:|
+    | Number of Features | 10 | 3 |
+    | Accuracy | 79.6711% | 78.7119% |
+    | Precision | 99.7053% | 100.0000% |
+    | Recall | 52.1823% | 49.7645% |
+    | F1-Score | 68.5092% | 66.4570% |
+    | False Negatives | 11,471 | 12,051 |
+    
 - **Decision Tree (`DT`) SHAP Explainability (`notebooks/DT_SHAP_demo.ipynb` & `outputs/dt/`):** Dedicated Decision Tree SHAP notebook with exported beeswarm, mean `|SHAP|`, SHAP vs. Gini comparison, and TP/TN/FP/FN waterfall plots.
 - **K-Nearest Neighbors (`KNN`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb`):** Appended directly below the Logistic Regression SHAP cells using `shap.KernelExplainer` (evaluated on a sampled subset of `X_train` and `X_test` for computational efficiency) to generate global summary/bar plots, FP/FN waterfall plots, and individual packet feature attributions (`explain_knn_packet(idx)`).
 - **Random Forest (`RF`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb`):** Appended at the bottom of the main classification notebook to provide SHAP feature importance and prediction explanations for the Random Forest classifier.
