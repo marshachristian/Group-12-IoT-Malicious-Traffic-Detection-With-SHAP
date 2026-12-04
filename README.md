@@ -32,11 +32,6 @@ This repository reproduces the baseline machine learning intrusion detection fra
     | Recall             |                    99.5039% |                                                                99.4956% |
     | F1-Score           |                    94.7072% |                                                                94.4015% |
     | False Negatives    |                         119 |                                                                     121 |
-
-
-  ```
-
-  ```
 - **Naive Bayes (`NB`) SHAP Explainability (`dori_naive_bayes/`, `Dori-NB-SHAP` branch):** Notebook `nb_shap_retrain.ipynb` with helper script `nb_explain.py`. Uses the shared data loader (`shap_analysis/data.py`) and reproduces the paper's Naive Bayes confusion matrix exactly (`[[32583, 37], [11471, 12518]]`).
 
   - Exact SHAP values for all 56,609 test packets (Naive Bayes is additive per feature), verified by an additivity check and cross-checked against `shap.KernelExplainer`.
