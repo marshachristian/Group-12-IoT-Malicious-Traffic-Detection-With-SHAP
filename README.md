@@ -22,15 +22,21 @@ This repository reproduces the baseline machine learning intrusion detection fra
   - Global feature importance via `shap.LinearExplainer` (beeswarm summary plot and mean `|SHAP|` bar chart).
   - Local error diagnostics via SHAP waterfall plots for False Positive (`FP = 2,549`) and False Negative (`FN = 119`) packets.
   - Packet-level explanation utility (`explain_packet(idx)`) outputting predicted class, probability confidence score, and top contributing network features.
-  - **Model Retraining (`marsha_retrained_LogR/LogR_top3.py`):** Retrains Logistic Regression exclusively on its top 3 SHAP-ranked features (`tcp.time_delta`, `tcp.flags.push`, `tcp.flags.ack` — *confirm exact 2nd/3rd names from cell A3*) using the exact baseline preprocessing (`fs2`, `fillna(0)`, `LabelEncoder`), `random_state=100` split, and default `linear_model.LogisticRegression()` parameters (a 70% reduction in input features).
-  - **Comparative Performance Analysis:** Retaining only the top 3 SHAP features preserves nearly identical detection performance—accuracy drops by just **0.29 percentage points** (`95.2870%` to `94.9990%`) and recall remains virtually unchanged (`99.5039%` to `99.4956%`, increasing False Negatives by only 2 packets from `119` to `121`):| Metric             | Baseline LogR | Reduced LogR (Top 3) |
-    | ------------------ | ------------: | -------------------: |
-    | Number of Features |            10 |                    3 |
-    | Accuracy           |      95.2870% |             94.9990% |
-    | Precision          |      90.3516% |             89.8036% |
-    | Recall             |      99.5039% |             99.4956% |
-    | F1-Score           |      94.7072% |             94.4015% |
-    | False Negatives    |           119 |                  121 |
+  - **Model Retraining (`marsha_retrained_LogR/LogR_top3.py`):** Retrains Logistic Regression exclusively on its top 3 SHAP-ranked features (`tcp.time_delta`, `tcp.flags.push`, `mqtt.msgtype`) using the exact baseline preprocessing (`fs2`, `fillna(0)`, `LabelEncoder`), `random_state=100` split, and default `linear_model.LogisticRegression()` parameters (a 70% reduction in input features).
+  - **Comparative Performance Analysis:** Retaining only `tcp.time_delta`, `tcp.flags.push`, and `mqtt.msgtype` preserves nearly identical detection performance—accuracy drops by just **0.29 percentage points** (`95.2870%` to `94.9990%`) and recall remains virtually unchanged (`99.5039%` to `99.4956%`, increasing False Negatives by only 2 packets from `119` to `121`):
+    | Metric             | Baseline LogR (10 Features) | Reduced LogR (`tcp.time_delta`, `tcp.flags.push`, `mqtt.msgtype`) |
+    | ------------------ | --------------------------: | ----------------------------------------------------------------------: |
+    | Number of Features |                          10 |                                                                       3 |
+    | Accuracy           |                    95.2870% |                                                                94.9990% |
+    | Precision          |                    90.3516% |                                                                89.8036% |
+    | Recall             |                    99.5039% |                                                                99.4956% |
+    | F1-Score           |                    94.7072% |                                                                94.4015% |
+    | False Negatives    |                         119 |                                                                     121 |
+
+
+  ```
+
+  ```
 - **Naive Bayes (`NB`) SHAP Explainability (`dori_naive_bayes/`, `Dori-NB-SHAP` branch):** Notebook `nb_shap_retrain.ipynb` with helper script `nb_explain.py`. Uses the shared data loader (`shap_analysis/data.py`) and reproduces the paper's Naive Bayes confusion matrix exactly (`[[32583, 37], [11471, 12518]]`).
 
   - Exact SHAP values for all 56,609 test packets (Naive Bayes is additive per feature), verified by an additivity check and cross-checked against `shap.KernelExplainer`.
