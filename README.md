@@ -17,42 +17,47 @@ This repository reproduces the baseline machine learning intrusion detection fra
 ### What Currently Works
 
 - **Baseline Reproduction (`Code/FeaturesSelection & Classification.ipynb`):** Full preprocessing, feature selection, and evaluation across all 6 baseline classifiers (Naive Bayes, K-Nearest Neighbors, Random Forest, AdaBoost, Logistic Regression, and Decision Tree). Logistic Regression, Random Forest, Decision Tree, and Naive Bayes match the published confusion matrices down to the exact packet count.
-- **Logistic Regression (`LogR`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb`):**
+- **Logistic Regression (`LogR`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb` & `marsha_retrained_LogR/`):**
 
   - Global feature importance via `shap.LinearExplainer` (beeswarm summary plot and mean `|SHAP|` bar chart).
   - Local error diagnostics via SHAP waterfall plots for False Positive (`FP = 2,549`) and False Negative (`FN = 119`) packets.
   - Packet-level explanation utility (`explain_packet(idx)`) outputting predicted class, probability confidence score, and top contributing network features.
+  - **Model Retraining (`marsha_retrained_LogR/LogR_top3.py`):** Retrains Logistic Regression exclusively on its top 3 SHAP-ranked features (`tcp.time_delta`, `tcp.flags.push`, `tcp.flags.ack` — *confirm exact 2nd/3rd names from cell A3*) using the exact baseline preprocessing (`fs2`, `fillna(0)`, `LabelEncoder`), `random_state=100` split, and default `linear_model.LogisticRegression()` parameters (a 70% reduction in input features).
+  - **Comparative Performance Analysis:** Retaining only the top 3 SHAP features preserves nearly identical detection performance—accuracy drops by just **0.29 percentage points** (`95.2870%` to `94.9990%`) and recall remains virtually unchanged (`99.5039%` to `99.4956%`, increasing False Negatives by only 2 packets from `119` to `121`):| Metric             | Baseline LogR | Reduced LogR (Top 3) |
+    | ------------------ | ------------: | -------------------: |
+    | Number of Features |            10 |                    3 |
+    | Accuracy           |      95.2870% |             94.9990% |
+    | Precision          |      90.3516% |             89.8036% |
+    | Recall             |      99.5039% |             99.4956% |
+    | F1-Score           |      94.7072% |             94.4015% |
+    | False Negatives    |           119 |                  121 |
 - **Naive Bayes (`NB`) SHAP Explainability (`dori_naive_bayes/`, `Dori-NB-SHAP` branch):** Notebook `nb_shap_retrain.ipynb` with helper script `nb_explain.py`. Uses the shared data loader (`shap_analysis/data.py`) and reproduces the paper's Naive Bayes confusion matrix exactly (`[[32583, 37], [11471, 12518]]`).
+
   - Exact SHAP values for all 56,609 test packets (Naive Bayes is additive per feature), verified by an additivity check and cross-checked against `shap.KernelExplainer`.
   - Global importance (bar chart, beeswarm), caught-vs-missed attack comparison, waterfall plots, and a packet-level demo (`explain_packet()`).
   - Main finding: `tcp.flags.push` is always 1 in normal traffic, so Naive Bayes treats "push = 1" as proof of normal traffic; all 11,471 missed attacks have push = 1. Four flags never change in normal traffic (`ack`, `push`, `reset`, `retain`), so removing push alone drops recall to 6.72%.
   - Model Retraining: Retrains Naive Bayes using only its top 3 SHAP features (`tcp.flags.push`, `tcp.flags.ack`, `tcp.flags.reset`), keeping the same model settings and train/test split (70% fewer input features). Unlike Random Forest, whose top features are timing-based, Naive Bayes's top features are on/off TCP flags.
-  - Comparative Performance Analysis: The reduced model performs almost the same as the baseline (78.71% vs 79.67% accuracy), which shows the baseline was relying almost entirely on those three flags. False positives drop to 0, but missed attacks rise from 11,471 to 12,051.
-
-    | Metric | Baseline NB | Reduced NB |
-    |---|---:|---:|
-    | Number of Features | 10 | 3 |
-    | Accuracy | 79.6711% | 78.7119% |
-    | Precision | 99.7053% | 100.0000% |
-    | Recall | 52.1823% | 49.7645% |
-    | F1-Score | 68.5092% | 66.4570% |
-    | False Negatives | 11,471 | 12,051 |
-    
+  - Comparative Performance Analysis: The reduced model performs almost the same as the baseline (78.71% vs 79.67% accuracy), which shows the baseline was relying almost entirely on those three flags. False positives drop to 0, but missed attacks rise from 11,471 to 12,051.| Metric             | Baseline NB | Reduced NB |
+    | ------------------ | ----------: | ---------: |
+    | Number of Features |          10 |          3 |
+    | Accuracy           |    79.6711% |   78.7119% |
+    | Precision          |    99.7053% |  100.0000% |
+    | Recall             |    52.1823% |   49.7645% |
+    | F1-Score           |    68.5092% |   66.4570% |
+    | False Negatives    |      11,471 |     12,051 |
 - **Decision Tree (`DT`) SHAP Explainability (`notebooks/DT_SHAP_demo.ipynb` & `outputs/dt/`):** Dedicated Decision Tree SHAP notebook with exported beeswarm, mean `|SHAP|`, SHAP vs. Gini comparison, and TP/TN/FP/FN waterfall plots.
 - **K-Nearest Neighbors (`KNN`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb`):** Appended directly below the Logistic Regression SHAP cells using `shap.KernelExplainer` (evaluated on a sampled subset of `X_train` and `X_test` for computational efficiency) to generate global summary/bar plots, FP/FN waterfall plots, and individual packet feature attributions (`explain_knn_packet(idx)`).
 - **Random Forest (`RF`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb`):** Appended at the bottom of the main classification notebook to provide SHAP feature importance and prediction explanations for the Random Forest classifier.
+
   - Model Retraining: Retrains the Random Forest using only the three selected features while preserving the original hyperparameters and training/testing split, achieving a 70% reduction in input features.
-  - Comparative Performance Analysis: Compares classification metrics, confusion matrices, error rates, and computational efficiency. The reduced model maintains comparable     performance, achieving 99.7085% accuracy compared to the baseline's 99.7068%, while reducing false negatives from 117 to 113. 
-
-    | Metric | Baseline RF | Reduced RF |
-    |---|---:|---:|
-    | Number of Features | 10 | 3 |
-    | Accuracy | 99.7068% | 99.7085% |
-    | Precision | 99.7952% | 99.7827% |
-    | Recall | 99.5123% | 99.5290% |
-    | F1-Score | 99.6535% | 99.6557% |
-    | False Negatives | 117 | 113 |
-
+  - Comparative Performance Analysis: Compares classification metrics, confusion matrices, error rates, and computational efficiency. The reduced model maintains comparable     performance, achieving 99.7085% accuracy compared to the baseline's 99.7068%, while reducing false negatives from 117 to 113.| Metric             | Baseline RF | Reduced RF |
+    | ------------------ | ----------: | ---------: |
+    | Number of Features |          10 |          3 |
+    | Accuracy           |    99.7068% |   99.7085% |
+    | Precision          |    99.7952% |   99.7827% |
+    | Recall             |    99.5123% |   99.5290% |
+    | F1-Score           |    99.6535% |   99.6557% |
+    | False Negatives    |         117 |        113 |
 - **Pre-extracted Test/Demo Data:** All three processed dataset CSVs (`Attack.csv`, `environmentMonitoring.csv`, `patientMonitoring.csv`) are included directly in `ICUDatasetProcessed/` for immediate execution.
 
 ---
