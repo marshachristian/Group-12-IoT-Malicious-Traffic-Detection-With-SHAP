@@ -1,0 +1,3 @@
+Model,Accuracy (%),Precision (%),Recall (%),F1-Score (%)
+Full Baseline (10 features),95.287,90.3516,99.5039,94.7072
+"Top-3 SHAP Only (tcp.time_delta, tcp.flags.push, mqtt.msgtype)",94.999,89.8036,99.4956,94.4015
