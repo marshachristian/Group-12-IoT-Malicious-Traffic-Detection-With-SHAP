@@ -38,7 +38,9 @@ This repository reproduces the baseline machine learning intrusion detection fra
   - Global importance (bar chart, beeswarm), caught-vs-missed attack comparison, waterfall plots, and a packet-level demo (`explain_packet()`).
   - Main finding: `tcp.flags.push` is always 1 in normal traffic, so Naive Bayes treats "push = 1" as proof of normal traffic; all 11,471 missed attacks have push = 1. Four flags never change in normal traffic (`ack`, `push`, `reset`, `retain`), so removing push alone drops recall to 6.72%.
   - Model Retraining: Retrains Naive Bayes using only its top 3 SHAP features (`tcp.flags.push`, `tcp.flags.ack`, `tcp.flags.reset`), keeping the same model settings and train/test split (70% fewer input features). Unlike Random Forest, whose top features are timing-based, Naive Bayes's top features are on/off TCP flags.
-  - Comparative Performance Analysis: The reduced model performs almost the same as the baseline (78.71% vs 79.67% accuracy), which shows the baseline was relying almost entirely on those three flags. False positives drop to 0, but missed attacks rise from 11,471 to 12,051.| Metric             | Baseline NB | Reduced NB |
+  - Comparative Performance Analysis: The reduced model performs almost the same as the baseline (78.71% vs 79.67% accuracy), which shows the baseline was relying almost entirely on those three flags. False positives drop to 0, but missed attacks rise from 11,471 to 12,051.
+ 
+    | Metric             | Baseline NB | Reduced NB |
     | ------------------ | ----------: | ---------: |
     | Number of Features |          10 |          3 |
     | Accuracy           |    79.6711% |   78.7119% |
@@ -46,6 +48,7 @@ This repository reproduces the baseline machine learning intrusion detection fra
     | Recall             |    52.1823% |   49.7645% |
     | F1-Score           |    68.5092% |   66.4570% |
     | False Negatives    |      11,471 |     12,051 |
+    
 - **Decision Tree (`DT`) SHAP Explainability (`notebooks/DT_SHAP_demo.ipynb` & `outputs/dt/`):** Dedicated Decision Tree SHAP notebook with exported beeswarm, mean `|SHAP|`, SHAP vs. Gini comparison, and TP/TN/FP/FN waterfall plots.
 - **K-Nearest Neighbors (`KNN`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb`):** Appended directly below the Logistic Regression SHAP cells using `shap.KernelExplainer` (evaluated on a sampled subset of `X_train` and `X_test` for computational efficiency) to generate global summary/bar plots, FP/FN waterfall plots, and individual packet feature attributions (`explain_knn_packet(idx)`).
 - **Random Forest (`RF`) SHAP Explainability (`Code/FeaturesSelection & Classification.ipynb`):** Appended at the bottom of the main classification notebook to provide SHAP feature importance and prediction explanations for the Random Forest classifier.
